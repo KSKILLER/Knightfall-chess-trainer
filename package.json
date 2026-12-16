@@ -1,0 +1,97 @@
+{
+  "name": "knightfall-chess-trainer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "An offline classical chess calculation trainer powered by Stockfish 19",
+  "author": "Knightfall Chess Trainer contributors",
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "predev": "node scripts/ensure-stockfish.mjs",
+    "dev": "concurrently -k -n bridge,web -c blue,green \"npm:server\" \"npm:web\"",
+    "server": "node server/index.js",
+    "web": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "build:puzzles": "node scripts/build-puzzles.mjs",
+    "prebuild:exe": "node scripts/ensure-stockfish.mjs",
+    "build:exe": "vite build && electron-builder --win --x64",
+    "build:icons": "node scripts/create-icon.mjs",
+    "fetch:stockfish": "node scripts/ensure-stockfish.mjs --force",
+    "test": "node --test",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.35.6",
+    "vite": "^6.0.7"
+  },
+  "build": {
+    "appId": "com.hatab.knightfall-chess-trainer",
+    "productName": "Knightfall Chess Trainer",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "server/engine.js",
+      "server/resources.js",
+      "build/icon.ico",
+      "build/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/stockfish/stockfish-windows-x86-64-universal.exe",
+        "to": "stockfish/stockfish-windows-x86-64-universal.exe",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "src/data/puzzles.json",
+        "to": "puzzles/puzzles.json"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "artifactName": "Knightfall-Chess-Trainer-${version}-win-x64.${ext}",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "Knightfall-Chess-Trainer-Setup-${version}.${ext}",
+      "oneClick": false,
+      "createDesktopShortcut": true,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "electron-winstaller@5.4.0": true
+  }
+}
